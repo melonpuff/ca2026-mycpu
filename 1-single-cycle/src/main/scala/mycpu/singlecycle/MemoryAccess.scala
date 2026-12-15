@@ -67,7 +67,25 @@ class MemoryAccess extends Module {
   // addresses: `lane_strobe(i)` says whether lane i of that word is written, and `lane_data(i)`
   // is the byte that goes there. A lane that is not written may carry anything. A load writes no
   // lane, which is what makes its request a read (`riscv.MemReq`; bootcamp 2.8; handout §T1.4).
-  ?
+
+  io.misaligned := false.B
+  when (io.load || io.store) {
+    when (size === 1.U && (offset === 1.U || offset === 3.U)) {io.misaligned := true.B}
+    .elsewhen (size === 2.U && (offset =/= 0.U)) {io.misaligned := true.B}
+  }
+
+  val strobe = Wire(UInt(4.W))
+  strobe := 0.U
+  when (size === 0.U) {strobe := (1.U << offset)(3, 0)}
+  .elsewhen (size === 1.U) {strobe := (3.U << offset)(3, 0)}
+  .elsewhen (size === 2.U) {strobe := 15.U}
+  when (io.load) {strobe := 0.U}
+  lane_strobe := strobe.asTypeOf(lane_strobe)
+
+
+  val data = (io.store_data << (offset << 3))(31, 0)
+  lane_data := data.asTypeOf(lane_data)
+
 
   val extend = Module(new riscv.LoadExtend)
   extend.io.funct3 := io.funct3
@@ -86,8 +104,26 @@ class MemoryAccess extends Module {
   // access to make; see the note on stray requests above this class. `access`, `done` and
   // `access_data` are as the header of this class describes them; `access_data` is taken before
   // any sign extension (`TrapRetire` in common/Sim.scala; bootcamp 5.4; handout §T1.4, §T1.5).
-  io.access         := ?
-  io.dmem.req.valid := ?
-  io.done           := ?
-  io.access_data    := ?
+  io.access         := io.enable && !io.misaligned && (io.load || io.store)
+  io.dmem.req.valid := io.access
+  io.done           := io.misaligned || (!io.load && !io.store) || io.dmem.resp.valid
+
+  val pattern = MuxLookup(size, 0.U)(
+    Seq(
+      0.U -> (1.U),
+      1.U -> (3.U),
+      2.U -> (15.U)
+    )
+  )
+  val mask = FillInterleaved(8, pattern)
+
+  io.access_data    := 0.U
+  when (io.load) {io.access_data := MuxLookup(size, 0.U)(
+    Seq(
+      0.U -> (Cat(Fill(24, 0.U), read_bytes(7, 0))),
+      1.U -> (Cat(Fill(16, 0.U), read_bytes(15, 0))),
+      2.U -> (read_bytes)
+    )
+  )}
+  .elsewhen (io.store) {io.access_data := io.store_data & mask}
 }
