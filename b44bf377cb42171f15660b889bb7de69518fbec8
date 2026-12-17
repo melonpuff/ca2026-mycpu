@@ -1,0 +1,41 @@
+{
+ "schema": 2,
+ "student": "F44121127",
+ "email": "sinjen1107@gmail.com",
+ "head": "b44bf377cb42171f15660b889bb7de69518fbec8",
+ "base": "f6c3ecaace1e825b2f5c93c25f03b35ae5e1f594",
+ "upstream": "f6c3ecaace1e825b2f5c93c25f03b35ae5e1f594",
+ "files": [
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/CPU.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/DataBus.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/Execute.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionDecode.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionFetch.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/MemoryAccess.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/WriteBack.scala",
+  "software/programs/quiz-arith/routines.S",
+  "software/programs/quiz-enc/routines.S",
+  "software/programs/quiz-nn/routines.S",
+  "software/programs/quiz-sine/routines.S"
+ ],
+ "change_sha256": "b6c9b8bb2c2f8e23a21b44bb541f947436eb936a5c3bd77167d2e2a65557070e",
+ "questions": [
+  {
+   "file": "1-single-cycle/src/main/scala/mycpu/singlecycle/MemoryAccess.scala",
+   "line": 111,
+   "exercise": "1.6",
+   "quote": "  val pattern = MuxLookup(size, 0.U)(",
+   "prompt": "Why is it written this way and not in a similar way (another operator, width, condition or order)? What would go wrong with the other one?",
+   "answer": "I choose this way to create a pattern. The pattern will be used to create a mask for different length of data (byte, half or word). Because I have three cases, using a mux is more straightfoward than using when logic."
+  },
+  {
+   "file": "software/programs/quiz-arith/routines.S",
+   "line": 48,
+   "exercise": null,
+   "quote": "    srai    t0, a0, 31",
+   "prompt": "Which registers does this instruction read and write here, and which rule of the calling convention must the routine keep around it?",
+   "answer": "It reads from register a1, shift the value for 31 bits, then store it inside t0. t0 is caller save, meaning that the callee can use it without considering if it will overwrite it. Since there's a jal that jump back to quiz_mulu, this is a caller. quiz_qmul15 has the responsibility to reverve value in t0."
+  }
+ ],
+ "answered_at": "2026-12-17T10:57:23+0800"
+}
