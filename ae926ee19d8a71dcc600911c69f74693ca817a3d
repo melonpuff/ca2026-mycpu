@@ -1,0 +1,37 @@
+{
+ "schema": 2,
+ "student": "F44121127",
+ "email": "sinjen1107@gmail.com",
+ "head": "ae926ee19d8a71dcc600911c69f74693ca817a3d",
+ "base": "b44bf377cb42171f15660b889bb7de69518fbec8",
+ "upstream": "f6c3ecaace1e825b2f5c93c25f03b35ae5e1f594",
+ "files": [
+  "2-rv32im/src/main/scala/mycpu/rv32im/Decode.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Divider.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Execute.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Multiplier.scala",
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/CPU.scala",
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/Clint.scala",
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/CsrFile.scala"
+ ],
+ "change_sha256": "fd2cc4402a944ad863daf32289cfddc9773136b7f4b74125efb2395e7e423557",
+ "questions": [
+  {
+   "file": "2-rv32im/src/main/scala/mycpu/rv32im/Execute.scala",
+   "line": 113,
+   "exercise": "2.1",
+   "quote": "      ResultSource.Div -> divider.io.resp.bits",
+   "prompt": "What does this line decide, and in which clock cycle does its value matter? Name a signal that reads it.",
+   "answer": "It decides which output should Execute take, form muls on non-special cases division's last cycle (34 cycles after division begin) and every other cycle with the other operations. write_back.io.alu_result in CPU.scala reads io.result."
+  },
+  {
+   "file": "2-rv32im/src/main/scala/mycpu/rv32im/Divider.scala",
+   "line": 176,
+   "exercise": "2.3",
+   "quote": "          trial_fits := shift_rem >= divisor",
+   "prompt": "What does this line decide, and in which clock cycle does its value matter? Name a signal that reads it.",
+   "answer": "trial_fits = 1 indicates that a shifted remaineder is larger equal than divison, so it remainder should minus divisor. On cycles that the states is at Iteration in division. remiander depends on it."
+  }
+ ],
+ "answered_at": "2026-12-20T22:49:07+0800"
+}
